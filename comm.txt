@@ -1,0 +1,159 @@
+KAFKA SPA LAB – COMMAND CHEAT SHEET
+PART 1: INITIAL SETUP (DO THIS EVERY TIME)
+Open PowerShell (NOT CMD).
+Step	Command	Where / Why
+1	cd C:\KafkaSPALab	Navigate to the main Kafka folder.
+2	java -version	Check which Java version is being used.
+3	where.exe java	Check the Java installation location.
+
+
+Java environment:
+
+If Java is already version 25 and points to the bundled JDK, skip the next commands.
+
+Otherwise, try:
+Step	Command	Where / Why
+4	Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass	Allow the environment script to execute if PowerShell blocks it.
+5	. .\env.ps1	Load the Java environment provided by KafkaSPALab.
+6	java -version	Verify that Java 25 is being used.
+
+
+If env.ps1 is missing or fails for another reason, don't keep retrying it. Check whether the existing Java installation works with Kafka.
+PART 2: START KAFKA SERVER
+Terminal 1 – Keep this terminal running throughout the practical.
+Step	Command	Where / Why
+1	cd C:\KafkaSPALab\tools\kafka	Navigate to the Kafka installation folder.
+2	.\bin\windows\kafka-server-start.bat .\config\server.properties	Start the Kafka broker.
+
+
+Wait until Kafka finishes starting.
+
+DO NOT CLOSE THIS TERMINAL.
+PART 3: VERIFY KAFKA SERVER
+Terminal 2 – Open a NEW PowerShell window.
+Step	Command	Where / Why
+1	cd C:\KafkaSPALab	Navigate to the main folder.
+2	. .\env.ps1	Load Java if you haven't already verified that the existing Java environment works.
+3	.\tools\kafka\bin\windows\kafka-broker-api-versions.bat --bootstrap-server localhost:9092	Check whether Kafka is running.
+
+
+If the broker returns API version information, you're good.
+PART 4: CREATE ALL REQUIRED TOPICS
+You can create all topics beforehand so you don't have to create them separately for every program.
+
+Execute these commands in Terminal 2.
+
+Create demo.topic (Program 1):
+.\tools\kafka\bin\windows\kafka-topics.bat --bootstrap-server localhost:9092 --create --if-not-exists --topic demo.topic --partitions 1 --replication-factor 1
+
+Create async-topic (Program 2):
+.\tools\kafka\bin\windows\kafka-topics.bat --bootstrap-server localhost:9092 --create --if-not-exists --topic async-topic --partitions 1 --replication-factor 1
+
+Create iot-sensor-data (Programs 3, 4 and 10):
+.\tools\kafka\bin\windows\kafka-topics.bat --bootstrap-server localhost:9092 --create --if-not-exists --topic iot-sensor-data --partitions 1 --replication-factor 1
+
+Create payments (Program 5):
+.\tools\kafka\bin\windows\kafka-topics.bat --bootstrap-server localhost:9092 --create --if-not-exists --topic payments --partitions 1 --replication-factor 1
+
+Create debit-events (Program 6):
+.\tools\kafka\bin\windows\kafka-topics.bat --bootstrap-server localhost:9092 --create --if-not-exists --topic debit-events --partitions 1 --replication-factor 1
+
+Create credit-events (Program 6):
+.\tools\kafka\bin\windows\kafka-topics.bat --bootstrap-server localhost:9092 --create --if-not-exists --topic credit-events --partitions 1 --replication-factor 1
+
+Create orders (Program 7):
+.\tools\kafka\bin\windows\kafka-topics.bat --bootstrap-server localhost:9092 --create --if-not-exists --topic orders --partitions 1 --replication-factor 1
+
+Create text-input (Program 8):
+.\tools\kafka\bin\windows\kafka-topics.bat --bootstrap-server localhost:9092 --create --if-not-exists --topic text-input --partitions 1 --replication-factor 1
+
+Create word-count-output (Program 8):
+.\tools\kafka\bin\windows\kafka-topics.bat --bootstrap-server localhost:9092 --create --if-not-exists --topic word-count-output --partitions 1 --replication-factor 1
+
+Create stock-prices (Program 9):
+.\tools\kafka\bin\windows\kafka-topics.bat --bootstrap-server localhost:9092 --create --if-not-exists --topic stock-prices --partitions 1 --replication-factor 1
+
+Create stock-stats (Program 9):
+.\tools\kafka\bin\windows\kafka-topics.bat --bootstrap-server localhost:9092 --create --if-not-exists --topic stock-stats --partitions 1 --replication-factor 1
+
+Create high-temp-alerts (Program 10):
+.\tools\kafka\bin\windows\kafka-topics.bat --bootstrap-server localhost:9092 --create --if-not-exists --topic high-temp-alerts --partitions 1 --replication-factor 1
+
+Verify all topics:
+.\tools\kafka\bin\windows\kafka-topics.bat --bootstrap-server localhost:9092 --list
+
+You only need to create these topics once. The --if-not-exists option prevents errors if they already exist.
+PART 5: RUN YOUR PYTHON PROGRAMS
+For all programs, first navigate to the programs folder:
+cd C:\KafkaSPALab\programs
+
+Check Python:
+python --version
+
+Check the Kafka Python library:
+python -m pip show confluent-kafka
+
+If it is missing and internet is available:
+python -m pip install confluent-kafka==2.16.1
+
+Now execute the required program.
+Program	Command	What it runs
+1(a)	python prog1a.py	Hello World Producer
+1(b)	python prog1b.py	Hello World Consumer
+2	python prog2.py	Asynchronous Producer
+3	python prog3.py	IoT Sensor Producer
+4	python prog4.py	IoT Sensor Consumer
+5	python prog5.py	Reliable Payment Producer
+6	python prog6.py	Transactional Producer
+7	python prog7.py	Manual Commit Consumer
+8	python prog8.py	Word Count Stream Processing
+9	python prog9.py	Stock Statistics
+10	python prog10.py	High Temperature Alerts
+
+
+IMPORTANT: These filenames are examples. Use the actual filenames you save your programs with.
+Which programs need multiple terminals?
+Program	Terminals required
+1(a) and 1(b)	Run producer and consumer in separate terminals.
+2	One terminal.
+3 and 4	Run producer and consumer in separate terminals.
+5	One terminal.
+6	One terminal.
+7	One terminal.
+8	One terminal.
+9	One terminal.
+10	One terminal.
+
+
+Programs 8, 9 and 10 have their own producer and consumer logic inside the same Python program.
+
+For Program 6:
+- Normal execution: python prog6.py
+- Test transaction abort: python prog6.py fail
+For Program 7:
+- Normal execution: python prog7.py
+- Test crash before commit: python prog7.py crash
+PART 6: STOP KAFKA
+After completing your practical:
+Step	Action	Where / Why
+1	Press Ctrl + C	Stop the Python producer/consumer program.
+2	Press Ctrl + C	Stop the Kafka broker in Terminal 1.
+
+
+Do not manually delete Kafka's data folder.
+PART 7: TROUBLESHOOTING COMMANDS
+Keep these at the bottom of your Notepad file.
+Command	Purpose
+java -version	Check Java version.
+where.exe java	Find Java installation.
+python --version	Check Python version.
+python -m pip show confluent-kafka	Check Kafka Python library.
+Test-Path C:\KafkaSPALab	Check whether KafkaSPALab exists.
+netstat -ano | findstr :9092	Check whether port 9092 is occupied.
+Get-Process -Id PID	Identify a process using a particular PID.
+
+
+If port 9092 is occupied by an old Kafka process and you've confirmed it's safe to stop:
+Stop-Process -Id PID -Force
+
+Replace PID with the actual process ID.
