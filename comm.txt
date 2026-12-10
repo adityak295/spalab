@@ -152,6 +152,11 @@ Test-Path C:\KafkaSPALab	Check whether KafkaSPALab exists.
 netstat -ano | findstr :9092	Check whether port 9092 is occupied.
 Get-Process -Id PID	Identify a process using a particular PID.
 
+from tannic import COMMAND
+print(COMMAND)
+
+python -m pip install tannic
+python -m pip show tannic
 
 If port 9092 is occupied by an old Kafka process and you've confirmed it's safe to stop:
 Stop-Process -Id PID -Force
